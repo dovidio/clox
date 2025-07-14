@@ -1,0 +1,88 @@
+#include <stdio.h>
+
+#include "common.h"
+#include "compiler.h"
+#include "debug.h"
+#include "vm.h"
+
+VM vm;
+
+void resetStack(void) { vm.stackTop = vm.stack; }
+
+void initVM(void) { resetStack(); }
+
+void freeVM(void) {}
+
+void push(Value value) { *vm.stackTop++ = value; }
+
+Value pop(void) {
+  vm.stackTop--;
+  // TODO: technically we are returning the value, and we should likely clear up
+  // the stack now, otherwise it will still contain the old value. For now let's
+  // ignore this
+  return *vm.stackTop;
+}
+
+static InterpretResult run(void) {
+#define READ_BYTE() (*vm.ip++)
+#define READ_CONSTANT() (vm.chunk->constants.values[READ_BYTE()])
+#define BINARY_OP(op)                                                          \
+  do {                                                                         \
+    Value b = pop();                                                           \
+    Value a = pop();                                                           \
+    push(a op b);                                                              \
+  } while (false)
+
+  for (;;) {
+#ifdef DEBUG_TRACE_EXECUTION
+    printf("          ");
+    for (Value *slot = vm.stack; slot < vm.stackTop; slot++) {
+      printf("[ ");
+      printValue(*slot);
+      printf(" ]");
+    }
+    printf("\n");
+    disassembleInstruction(vm.chunk, (int)(vm.ip - vm.chunk->code));
+#endif
+    uint8_t instruction;
+    switch (instruction = READ_BYTE()) {
+    case OP_CONSTANT: {
+      Value constant = READ_CONSTANT();
+      push(constant);
+      break;
+    }
+    case OP_ADD:
+      BINARY_OP(+);
+      break;
+    case OP_SUBTRACT:
+      BINARY_OP(-);
+      break;
+    case OP_MULTIPLY:
+      BINARY_OP(*);
+      break;
+    case OP_DIVIDE:
+      BINARY_OP(/);
+      break;
+    case OP_NEGATE:
+      push(-pop());
+      break;
+    case OP_RETURN:
+      printValue(pop());
+      printf("\n");
+      return INTERPRET_OK;
+    }
+  }
+
+#undef READ_BYTE
+#undef READ_CONSTANT
+}
+
+InterpretResult interpret(const char *source) {
+  // TODO: This was the previous implementation that was accepting a chunk, it
+  // might not be needed anymore. In that case remove it vm.chunk = chunk; vm.ip
+  // = vm.chunk->code; return run();
+  //
+  //
+  compile(source);
+  return INTERPRET_OK;
+}
