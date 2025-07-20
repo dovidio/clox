@@ -78,11 +78,18 @@ static InterpretResult run(void) {
 }
 
 InterpretResult interpret(const char *source) {
-  // TODO: This was the previous implementation that was accepting a chunk, it
-  // might not be needed anymore. In that case remove it vm.chunk = chunk; vm.ip
-  // = vm.chunk->code; return run();
-  //
-  //
-  compile(source);
+  Chunk chunk;
+  initChunk(&chunk);
+  if (!compile(source, &chunk)) {
+    freeChunk(&chunk);
+    return INTERPRET_COMPILE_ERROR;
+  }
+
+  vm.chunk = &chunk;
+  vm.ip = vm.chunk->code;
+
+  InterpretResult result = run();
+
+  freeChunk(&chunk);
   return INTERPRET_OK;
 }
