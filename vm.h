@@ -10,6 +10,7 @@ typedef struct {
     uint8_t *ip; 
     Value stack[STACK_MAX];
     Value *stackTop;
+    Obj* objects; // Linked list of all objects for garbage collection
 } VM;
 
 typedef enum {
@@ -24,5 +25,7 @@ void push(Value value);
 Value pop(void);
 
 InterpretResult interpret(const char *source);
+
+extern VM vm;
 
 #endif

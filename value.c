@@ -1,6 +1,8 @@
 #include <stdio.h>
+#include <string.h>
 
 #include "memory.h"
+#include "object.h"
 #include "value.h"
 
 void initValueArray(ValueArray *array) {
@@ -26,7 +28,6 @@ void freeValueArray(ValueArray *array) {
 }
 
 void printValue(Value value) {
-
   switch (value.type) {
   case VAL_BOOL:
     printf(AS_BOOL(value) ? "true" : "false");
@@ -37,6 +38,9 @@ void printValue(Value value) {
   case VAL_NUMBER:
     printf("%g", AS_NUMBER(value));
     return;
+  case VAL_OBJ:
+    printObject(value);
+    break;
   }
 }
 
@@ -51,6 +55,12 @@ bool valuesEqual(Value a, Value b) {
     return true; // Both are nil
   case VAL_NUMBER:
     return AS_NUMBER(a) == AS_NUMBER(b);
+  case VAL_OBJ: {
+    ObjString *aString = AS_STRING(a);
+    ObjString *bString = AS_STRING(b);
+    return aString->length == bString->length &&
+           memcmp(aString->chars, bString->chars, aString->length) == 0;
+  }
   default:
     return false; // Unreachable, but keeps compiler happy.
   }
