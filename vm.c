@@ -28,10 +28,14 @@ static void runtimeError(const char *format, ...) {
 
 void initVM(void) {
   resetStack();
-  vm.objects = NULL; // Initialize the linked list of objects
+  vm.objects = NULL;      // Initialize the linked list of objects
+  initTable(&vm.strings); // Initialize the string table
 }
 
-void freeVM(void) { freeObjects(); }
+void freeVM(void) {
+  freeTable(&vm.strings);
+  freeObjects();
+}
 
 void push(Value value) { *vm.stackTop++ = value; }
 
