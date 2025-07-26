@@ -57,13 +57,34 @@ static bool isFalsey(Value value) {
   return IS_NIL(value) || (IS_BOOL(value) && !AS_BOOL(value));
 }
 
+static ObjString *getValueAsString(Value a) {
+  ObjString *stringA;
+  if (IS_STRING(a)) {
+    return AS_STRING(a);
+  } else if (IS_NUMBER(a)) {
+    // Convert number to string
+    char buffer[32];
+    snprintf(buffer, sizeof(buffer), "%g", AS_NUMBER(a));
+    return copyString(buffer, strlen(buffer));
+  } else {
+    runtimeError("At least one of the operand must be a string and the other "
+                 "can be a number or a string");
+  }
+
+  return stringA;
+}
+
 static void concatenate() {
-  ObjString *b = AS_STRING(pop());
-  ObjString *a = AS_STRING(pop());
-  int length = a->length + b->length;
+  Value b = pop();
+  Value a = pop();
+
+  ObjString *stringA = getValueAsString(a);
+  ObjString *stringB = getValueAsString(b);
+
+  int length = stringA->length + stringB->length;
   char *chars = ALLOCATE(char, length + 1);
-  memcpy(chars, a->chars, a->length);
-  memcpy(chars + a->length, b->chars, b->length);
+  memcpy(chars, stringA->chars, stringA->length);
+  memcpy(chars + stringA->length, stringB->chars, stringB->length);
   chars[length] = '\0';
 
   ObjString *result = takeString(chars, length);
@@ -72,6 +93,7 @@ static void concatenate() {
 static InterpretResult run(void) {
 #define READ_BYTE() (*vm.ip++)
 #define READ_CONSTANT() (vm.chunk->constants.values[READ_BYTE()])
+#define READ_SHORT() (vm.ip += 2, (uint16_t)(vm.ip[-2] << 8 | vm.ip[-1]))
 #define READ_STRING() (AS_STRING(READ_CONSTANT()))
 #define BINARY_OP(valueType, op)                                               \
   do {                                                                         \
@@ -162,7 +184,7 @@ static InterpretResult run(void) {
       BINARY_OP(BOOL_VAL, <);
       break;
     case OP_ADD: {
-      if (IS_STRING(peek(0)) && IS_STRING(peek(1))) {
+      if (IS_STRING(peek(0)) || IS_STRING(peek(1))) {
         concatenate();
       } else if (IS_NUMBER(peek(0)) && IS_NUMBER(peek(1))) {
         // We don't use the macro as the macro is doing extra work to verify
@@ -170,6 +192,7 @@ static InterpretResult run(void) {
         double b = AS_NUMBER(pop());
         double a = AS_NUMBER(pop());
         push(NUMBER_VAL(a + b));
+      } else if (IS_STRING(peek(0)) || IS_STRING(peek(1))) {
       } else {
         runtimeError("Operands must be two numbers or two strings.");
         return INTERPRET_RUNTIME_ERROR;
@@ -200,6 +223,23 @@ static InterpretResult run(void) {
       printf("\n");
       break;
     }
+    case OP_JUMP: {
+      uint8_t offset = READ_SHORT();
+      vm.ip += offset;
+      break;
+    }
+    case OP_JUMP_IF_FALSE: {
+      uint8_t offset = READ_SHORT();
+      if (isFalsey(peek(0))) {
+        vm.ip += offset;
+      }
+      break;
+    }
+    case OP_LOOP: {
+      uint16_t offset = READ_SHORT();
+      vm.ip -= offset;
+      break;
+    }
     case OP_RETURN:
       printValue(pop());
       printf("\n");
@@ -209,6 +249,7 @@ static InterpretResult run(void) {
 
 #undef READ_BYTE
 #undef READ_CONSTANT
+#undef READ_SHORT
 #undef READ_STRING
 #undef BINARY_OP
 }

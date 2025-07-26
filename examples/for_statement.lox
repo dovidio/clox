@@ -1,0 +1,13 @@
+for (var i = 0; i < 10; i = i + 1) {
+	print "We have " + i + " sausages";
+}
+
+var x = 10;
+for (;;) {
+	print "x is " + x;
+	x = x - 1;
+	if (x < 0) {
+		break;
+	}
+}
+

@@ -1,0 +1,25 @@
+var sausages = 10;
+while (sausages > 0) {
+	var pluralizer = "";
+	if (sausages >= 2) {
+		pluralizer = "s";
+	}
+	
+	var repeat = 2;
+	while (repeat > 0) {
+		print sausages + " fat sausage" + pluralizer + " sizzling in the pan";
+		repeat = repeat - 1;
+	}
+
+	print "One went pop, and the other went bang!";
+
+	sausages = sausages - 2;
+
+	pluralizer = "";
+	if (sausages >= 2) {
+		pluralizer = "s";
+	}
+	print "There were " + sausages + " fat sausage" + pluralizer + " sizzling in the pan";
+
+	print "";
+}

@@ -1,0 +1,18 @@
+var a = true;
+var b = true;
+
+if (a and b) {
+	print "and operator success.";
+} else {
+	print "and operator failure.";
+}
+
+var c = true;
+var d = false;
+
+if (c or d) {
+	print "or operator success.";
+} else {
+	print "or operator failure.";
+}
+

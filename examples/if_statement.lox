@@ -1,0 +1,6 @@
+var your_birthday = false;
+if (your_birthday) {
+	print "it is your birthday.";
+} else {
+	print "it is not your birthday.";
+}
