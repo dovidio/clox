@@ -1,0 +1,4 @@
+print "This script will test that local scoping works well in lox";
+
+var a = "a";
+print "Variable a is " + a;
