@@ -40,7 +40,7 @@ void printValue(Value value) {
     return;
   case VAL_OBJ:
     printObject(value);
-    break;
+    return;
   }
 }
 

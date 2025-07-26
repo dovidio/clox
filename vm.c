@@ -228,5 +228,5 @@ InterpretResult interpret(const char *source) {
 
   freeChunk(&chunk);
   freeVM();
-  return INTERPRET_OK;
+  return result;
 }

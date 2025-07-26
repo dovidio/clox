@@ -1,4 +1,15 @@
-print "This script will test that local scoping works well in lox";
+var a = "aglobal";
+{
+	var a = "a1";
+	print "Scope 1, variable is " + a;
+	{
+		var a = "a2";
+		print "Scope 2, variable is " + a;
+		{
+			var a = "a3";
+			print "Scope 3, variable is " + a;
+		}
+	}
+}
 
-var a = "a";
-print "Variable a is " + a;
+print "Global scope, variable is " + a;
