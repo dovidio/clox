@@ -12,6 +12,7 @@ typedef struct {
     Value stack[STACK_MAX];
     Value *stackTop;
     Table strings;
+    Table globals; // Global variables
     Obj* objects; // Linked list of all objects for garbage collection
 } VM;
 
