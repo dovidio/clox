@@ -9,6 +9,7 @@
 #include "common.h"
 #include "compiler.h"
 #include "debug.h"
+#include "memory.h"
 #include "object.h"
 #include "value.h"
 #include "vm.h"
@@ -57,7 +58,14 @@ static void defineNative(const char *name, NativeFn function) {
 
 void initVM(void) {
   resetStack();
-  vm.objects = NULL;      // Initialize the linked list of objects
+  vm.objects = NULL; // Initialize the linked list of objects
+  vm.bytesAllocated = 0;
+  vm.nextGC = 1024 * 1024;
+
+  vm.grayCount = 0;
+  vm.grayCapacity = 0;
+  vm.grayStack = NULL;
+
   initTable(&vm.globals); // Initialize the global variables table
   initTable(&vm.strings); // Initialize the string table
   defineNative("clock", clockNative);
@@ -176,8 +184,8 @@ static ObjString *getValueAsString(Value a) {
 }
 
 static void concatenate() {
-  Value b = pop();
-  Value a = pop();
+  Value b = peek(0);
+  Value a = peek(1);
 
   ObjString *stringA = getValueAsString(a);
   ObjString *stringB = getValueAsString(b);
@@ -189,6 +197,8 @@ static void concatenate() {
   chars[length] = '\0';
 
   ObjString *result = takeString(chars, length);
+  pop();
+  pop();
   push(OBJ_VAL(result));
 }
 static InterpretResult run(void) {

@@ -23,7 +23,12 @@ typedef struct {
     Table strings;
     Table globals; // Global variables
     ObjUpvalue* openUpvalues;
+    size_t bytesAllocated;
+    size_t nextGC;
     Obj* objects; // Linked list of all objects for garbage collection
+    int grayCount;
+    int grayCapacity;
+    Obj** grayStack;
 } VM;
 
 typedef enum {

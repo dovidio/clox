@@ -21,9 +21,13 @@ static void printFunction(ObjFunction *function) {
 static Obj *allocateObject(size_t size, ObjType type) {
   Obj *object = (Obj *)reallocate(NULL, 0, size);
   object->type = type;
-
+  object->isMarked = false;
   object->next = vm.objects; // Add to the front of the linked list
   vm.objects = object;       // Update the head of the linked list
+
+#ifdef DEBUG_LOG_GC
+  printf("%p allocate %zu for %d\n", (void *)object, size, type);
+#endif
   return object;
 }
 
@@ -32,8 +36,11 @@ static ObjString *allocateString(char *chars, int length, uint32_t hash) {
   string->length = length;
   string->chars = chars;
   string->hash = hash;
+
+  push(OBJ_VAL(string));
   // we don't set a value, we are using the hash table as a set
   tableSet(&vm.strings, string, NIL_VAL);
+  pop();
 
   return string;
 }

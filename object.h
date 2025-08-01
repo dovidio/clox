@@ -6,7 +6,6 @@
 
 #include "common.h"
 #include "value.h"
-#include "memory.h"
 #include "chunk.h"
 
 #define OBJ_TYPE(value) (AS_OBJ(value)->type)
@@ -32,6 +31,7 @@ typedef enum {
 struct Obj {
 	ObjType type;
 	struct Obj* next; // For garbage collection
+	bool isMarked;
 };
 
 typedef struct {
