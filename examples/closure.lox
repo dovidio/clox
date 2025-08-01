@@ -1,0 +1,12 @@
+fun makeClosure() {
+	var a = "ciao";
+	fun closure() {
+		print "ciao";
+		print a;
+	}
+
+	return closure;
+}
+
+var closure = makeClosure();
+closure();
