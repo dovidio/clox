@@ -56,12 +56,17 @@ static uint32_t hashString(const char *chars, int length) {
 
 void printObject(Value value) {
   switch (OBJ_TYPE(value)) {
+  case OBJ_CLASS:
+    printf("%s", AS_CLASS(value)->name->chars);
+    break;
   case OBJ_CLOSURE:
     printFunction(AS_CLOSURE(value)->function);
     break;
   case OBJ_FUNCTION:
     printFunction(AS_FUNCTION(value));
     break;
+  case OBJ_INSTANCE:
+    printf("%s instance", AS_INSTANCE(value)->klass->name->chars);
   case OBJ_NATIVE:
     printf("<native fn>");
     break;
@@ -74,6 +79,11 @@ void printObject(Value value) {
   }
 }
 
+ObjClass *newClass(ObjString *name) {
+  ObjClass *klazz = ALLOCATE_OBJ(ObjClass, OBJ_CLASS);
+  klazz->name = name;
+  return klazz;
+}
 ObjClosure *newClosure(ObjFunction *function) {
   ObjUpvalue **upvalues = ALLOCATE(ObjUpvalue *, function->upvalueCount);
   for (int i = 0; i < function->upvalueCount; i++) {
@@ -95,6 +105,14 @@ ObjFunction *newFunction() {
   function->name = NULL;
   initChunk(&function->chunk);
   return function;
+}
+
+ObjInstance *newInstance(ObjClass *klass) {
+  ObjInstance *instance = ALLOCATE_OBJ(ObjInstance, OBJ_INSTANCE);
+  instance->klass = klass;
+  initTable(&instance->fields);
+
+  return instance;
 }
 
 ObjNative *newNative(NativeFn function) {

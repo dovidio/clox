@@ -9,6 +9,8 @@ typedef enum {
 	OP_NIL,
 	OP_TRUE,
 	OP_FALSE,
+	OP_GET_PROPERTY,
+	OP_SET_PROPERTY,
 	OP_EQUAL,
 	OP_POP,
 	OP_GET_GLOBAL,
@@ -33,7 +35,8 @@ typedef enum {
 	OP_CLOSURE,
 	OP_GET_UPVALUE,
 	OP_SET_UPVALUE,
-	OP_CLOSE_UPVALUE
+	OP_CLOSE_UPVALUE,
+	OP_CLASS
 } OpCode;
 
 typedef struct {
