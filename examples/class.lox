@@ -10,3 +10,17 @@ pair.first = 1;
 pair.second = 2;
 
 print pair.first + pair.second;
+
+class Beans {
+
+	init(count) {
+		this.count = count;
+	}
+
+	printCount() {
+		print "We have " + this.count + " beans.";
+	}
+}
+
+var b = Beans(10);
+b.printCount();
