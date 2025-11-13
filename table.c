@@ -19,7 +19,7 @@ void freeTable(Table *table) {
 }
 
 static Entry *findEntry(Entry *entries, int capacity, ObjString *key) {
-  uint32_t index = key->hash % capacity;
+  uint32_t index = key->hash & (capacity - 1);
 
   Entry *tombstone = NULL;
   for (;;) {
@@ -37,7 +37,7 @@ static Entry *findEntry(Entry *entries, int capacity, ObjString *key) {
       return entry; // Key found
     }
 
-    index = (index + 1) % capacity; // Linear probing
+    index = (index + 1) & (capacity - 1); // Linear probing
   }
 }
 
@@ -131,7 +131,7 @@ ObjString *tableFindString(Table *table, const char *chars, int length,
     return NULL; // Table is empty
   }
 
-  uint32_t index = hash % table->capacity;
+  uint32_t index = hash & (table->capacity - 1);
   for (;;) {
     Entry *entry = &table->entries[index];
 
@@ -144,7 +144,7 @@ ObjString *tableFindString(Table *table, const char *chars, int length,
       return entry->key; // Found
     }
 
-    index = (index + 1) % table->capacity; // Linear probing
+    index = (index + 1) & (table->capacity - 1); // Linear probing
   }
 }
 
